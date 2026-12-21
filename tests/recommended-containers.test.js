@@ -144,6 +144,41 @@ void test('recommended applies the threshold to destructuring and type literals'
   }
 });
 
+void test('recommended rejects duplicate imports of values and types', async () => {
+  /// @case
+  /// Two declarations import a value and a type, or two types, from the same module.
+  /// @expect
+  /// Split imports are errors. A combined import keeps its inline type modifier.
+  for (const code of [
+    'import { A } from \'a\';\nimport { type B } from \'a\';\nexport { A, type B };\n',
+    'import { A } from \'a\';\nimport type { B } from \'a\';\nexport { A, type B };\n',
+    'import type { A } from \'a\';\nimport type { B } from \'a\';\nexport type { A, B };\n',
+  ]) {
+    const [result] = await eslint.lintText(code, { filePath });
+    assert.ok(result.messages.some((message) =>
+      message.ruleId === 'no-duplicate-imports' && message.severity === 2));
+  }
+
+  const combined = 'import { A, type B } from \'a\';\nexport { A, type B };\n';
+  const [result] = await fixingEslint.lintText(combined, { filePath });
+  assert.equal(result.errorCount, 0, JSON.stringify(result.messages));
+  assert.equal(result.output ?? combined, combined);
+});
+
+void test('recommended fixes imports with only inline type modifiers', async () => {
+  /// @case
+  /// Both imported names are types and one has a local alias.
+  /// @expect
+  /// The fix moves the type modifier to the declaration and preserves the alias.
+  const code = 'import { type A, type B as C } from \'a\';\nexport type { A, C };\n';
+  const [result] = await eslint.lintText(code, { filePath });
+  assert.ok(result.messages.some((message) =>
+    message.ruleId === '@typescript-eslint/no-import-type-side-effects' && message.severity === 2));
+  const [fixed] = await fixingEslint.lintText(code, { filePath });
+  assert.equal(fixed.errorCount, 0, JSON.stringify(fixed.messages));
+  assert.equal(fixed.output, 'import type { A, B as C } from \'a\';\nexport type { A, C };\n');
+});
+
 void test('recommended retains named import and export member checks', async () => {
   /// @case
   /// Named imports, type-only imports, and re-exports use inline or multiline braces.

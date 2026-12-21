@@ -39,6 +39,7 @@ const recommended = defineConfig([
       '@typescript-eslint/no-unsafe-unary-minus': 'off',
       'eqeqeq': ['error', 'always'],
       'curly': ['error', 'all'],
+      'no-duplicate-imports': 'error',
     },
   },
   {
@@ -134,6 +135,7 @@ const recommended = defineConfig([
         },
       ],
       '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-import-type-side-effects': 'error',
       '@typescript-eslint/no-namespace': [
         'error',
         {
