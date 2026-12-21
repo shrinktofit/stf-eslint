@@ -3,7 +3,7 @@
   "version": "0.0.19",
   "type": "module",
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24"
+    "node": "^22.22.2 || >=24.15.0"
   },
   "files": [
     "lib/**",
@@ -38,7 +38,7 @@
     "@typescript-eslint/utils": "^8.59.3",
     "eslint-plugin-jsonc": "^3.4.2",
     "eslint-plugin-n": "^18.0.1",
-    "eslint-plugin-package-json": "^0.91.2",
+    "eslint-plugin-package-json": "^1.15.1",
     "eslint-plugin-unicorn": "^64.0.0",
     "eslint-plugin-vue": "^10.9.1",
     "ts-api-utils": "^2.5.0",

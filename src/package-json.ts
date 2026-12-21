@@ -1,13 +1,8 @@
-import { createRequire } from 'node:module';
-import type { ESLint } from 'eslint';
 import { defineConfig } from 'eslint/config';
 import jsonc from 'eslint-plugin-jsonc';
+import packageJson from 'eslint-plugin-package-json';
 import noRedundantExportTypes from './rules/no-redundant-export-types.js';
 import privatePackageVersion from './rules/private-package-version.js';
-
-// The Node 20 compatible plugin bundles JSON AST declarations incompatible with ESLint 10.
-const packageJson: ESLint.Plugin = createRequire(import.meta.url)('eslint-plugin-package-json')
-  .default;
 
 const manifest = {
   files: ['**/package.json'],
