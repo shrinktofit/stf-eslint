@@ -5,7 +5,7 @@ Shared ESLint flat configs for type-checked source files, package manifests and 
 ## Requirements
 
 - ESLint 10
-- Node.js 20.19+, 22.13+, or 24+
+- Node.js `^22.22.2 || >=24.15.0`
 
 ## Source rules
 
