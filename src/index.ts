@@ -139,6 +139,7 @@ const recommended = defineConfig([
         {
           prefer: 'type-imports',
           fixStyle: 'inline-type-imports',
+          disallowTypeAnnotations: false,
         },
       ],
       '@typescript-eslint/no-floating-promises': 'error',
