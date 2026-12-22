@@ -192,6 +192,18 @@ void test('recommended marks imports used only as types', async () => {
   }
 });
 
+void test('recommended allows import expressions in type annotations', async () => {
+  /// @case
+  /// A module loader declares its return type and a type alias references a module member.
+  /// @expect
+  /// Both annotations pass lint and remain unchanged when fixing imports.
+  const code = 'export declare function loadFs(): Promise<typeof import(\'node:fs\')>;\n'
+    + 'export type FileStats = import(\'node:fs\').Stats;\n';
+  const [result] = await fixingEslint.lintText(code, { filePath });
+  assert.equal(result.errorCount, 0, JSON.stringify(result.messages));
+  assert.equal(result.output ?? code, code);
+});
+
 void test('recommended fixes imports with only inline type modifiers', async () => {
   /// @case
   /// Both imported names are types and one has a local alias.
