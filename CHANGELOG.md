@@ -1,5 +1,11 @@
 # @shrinktofit/eslint-config
 
+## 0.0.21
+
+### Patch Changes
+
+- 997260f: Allow `typeof import('module')` and `import('module').Type` in type annotations in the recommended preset. Type-only imports still require the `type` modifier.
+
 ## 0.0.20
 
 ### Patch Changes
