@@ -3,10 +3,12 @@ import eslint from '@eslint/js';
 import tsEslint from 'typescript-eslint';
 import stylistic from '@stylistic/eslint-plugin';
 import unicorn from 'eslint-plugin-unicorn';
-import multilineContainerMemberNewline from './rules/multiline-container-member-newline.js';
-import noRedundantVoidOnHandledPromise from './rules/no-redundant-void-on-handled-promise.js';
+import multilineContainerMemberNewline from './rules/multiline-container-member-newline.ts';
+import noRedundantVoidOnHandledPromise from './rules/no-redundant-void-on-handled-promise.ts';
+import preferSourceExtensions from './rules/prefer-source-extensions.ts';
 
 const rules = {
+  'prefer-source-extensions': preferSourceExtensions,
   'multiline-container-member-newline': multilineContainerMemberNewline,
   'no-redundant-void-on-handled-promise': noRedundantVoidOnHandledPromise,
 };
@@ -262,6 +264,11 @@ const classMemberOrder = [
 ];
 
 const conventions = defineConfig([
+  {
+    files: ['**/*.{ts,tsx,mts,cts,vue}'],
+    plugins: { '@shrinktofit': plugin },
+    rules: { '@shrinktofit/prefer-source-extensions': 'error' },
+  },
   {
     rules: {
       '@typescript-eslint/explicit-member-accessibility': [

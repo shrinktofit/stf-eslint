@@ -1,6 +1,6 @@
 import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
-import type { JsonRule } from './json-rule.js';
+import type { JsonRule } from './json-rule.ts';
 
 const runtimeExtensionPattern = /\.([cm]?)js$/;
 

@@ -176,3 +176,32 @@ void test('the JSON presets compose with scoped type-checked source presets', as
   assert.equal(source.rules['@shrinktofit/no-unnecessary-options'], undefined);
   assert.equal(await eslint.isPathIgnored('other.json'), true);
 });
+
+void test('recommended combines key order and implicit exports without sorting lists', async () => {
+  /// @case A root export repeats an adjacent declaration and files re-includes a source map.
+  /// @expect Both fixes compose, keep pattern precedence and preserve multi-entry conditions.
+  const files = ['lib', '!lib/**/*.map', 'lib/keep.js.map'];
+  const manifest = {
+    version: '1.0.0',
+    name: 'sample',
+    type: 'module',
+    files,
+    exports: { '.': { types: './lib/index.d.ts', default: './lib/index.js' } },
+  };
+  const [result] = await fixer.lintText(JSON.stringify(manifest), file);
+  assert.deepEqual(result.messages, []);
+  const fixed = JSON.parse(result.output);
+  assert.deepEqual(Object.keys(fixed), [
+    'name',
+    'type',
+    'version',
+    'exports',
+    'files',
+  ]);
+  assert.deepEqual(fixed.files, files);
+  assert.equal(fixed.exports, './lib/index.js');
+  const exports = { '.': { node: './node.js', default: './web.js' }, './extra': './extra.js' };
+  const [multi] = await fixer.lintText(JSON.stringify({ exports }), file);
+  assert.deepEqual(multi.messages, []);
+  assert.equal(multi.output, undefined);
+});
