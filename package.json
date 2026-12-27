@@ -1,21 +1,22 @@
 {
   "name": "@shrinktofit/eslint-config",
-  "version": "0.0.21",
   "type": "module",
-  "engines": {
-    "node": "^22.22.2 || >=24.15.0"
+  "version": "0.0.21",
+  "packageManager": "pnpm@10.12.3+sha512.467df2c586056165580ad6dfb54ceaad94c5a30f80893ebdec5a44c5aa73c205ae4a5bb9d5ed6bb84ea7c249ece786642bbb49d06a307df218d03da41c317417",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shrinktofit/stf-eslint.git"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./*": "./lib/*.js"
   },
   "files": [
     "lib/**",
     "!lib/**/*.map"
   ],
-  "exports": {
-    ".": "./lib/index.js",
-    "./*": "./lib/*.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/shrinktofit/stf-eslint.git"
+  "engines": {
+    "node": "^22.22.2 || >=24.15.0"
   },
   "publishConfig": {
     "access": "public",
@@ -30,6 +31,9 @@
     "changeset": "changeset",
     "version": "changeset version",
     "release": "changeset publish"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0"
   },
   "dependencies": {
     "@eslint/js": "^10.0.1",
@@ -46,10 +50,6 @@
     "typescript-eslint": "^8.59.3",
     "vue-eslint-parser": "^10.4.0"
   },
-  "peerDependencies": {
-    "eslint": "^10.0.0"
-  },
-  "packageManager": "pnpm@10.12.3+sha512.467df2c586056165580ad6dfb54ceaad94c5a30f80893ebdec5a44c5aa73c205ae4a5bb9d5ed6bb84ea7c249ece786642bbb49d06a307df218d03da41c317417",
   "devDependencies": {
     "@changesets/cli": "^2.31.1",
     "@types/node": "^25.8.0"

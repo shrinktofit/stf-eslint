@@ -23,7 +23,14 @@ async function project(t, files) {
   for (const [file, config] of Object.entries(files)) {
     await write(file, config);
   }
-  const options = { cwd, overrideConfigFile: true, overrideConfig: tsconfig.configs.recommended };
+  const options = {
+    cwd,
+    overrideConfigFile: true,
+    overrideConfig: [
+      ...tsconfig.configs.recommended,
+      { rules: { 'jsonc/sort-keys': 'off' } },
+    ],
+  };
   const checker = new ESLint(options);
   const fixer = new ESLint({ ...options, fix: true });
 
@@ -57,15 +64,11 @@ void test('tsconfig checks explicit values from the winning parent', async (t) =
     'tsconfig.json',
     'tsconfig.build.json',
     'app.tsconfig.json',
-    'tsconfigs/shared/base.json',
   ]) {
-    const config = filePath.startsWith('tsconfigs/')
-      ? { ...input, extends: ['../../first.json', '../../last.json'] }
-      : input;
-    const result = await lint(config, { filePath });
+    const result = await lint(input, { filePath });
     assert.equal(result.messages.length, 1);
     assert.match(result.messages[0].message, /compilerOptions.target.*last\.json/);
-    const fixed = await lint(config, { filePath, fix: true });
+    const fixed = await lint(input, { filePath, fix: true });
     assert.deepEqual(fixed.messages, []);
     assert.deepEqual(JSON.parse(fixed.output).compilerOptions, {
       noEmit: true,
@@ -248,4 +251,35 @@ void test('tsconfig reports malformed path lists without applying partial fixes'
     assert.equal(result.messages[0].messageId, 'invalidConfig');
     assert.equal(result.output, undefined);
   }
+});
+
+void test('recommended orders tsconfig keys only in standard config filenames', async () => {
+  /// @case A project keeps arbitrarily named JSON files next to its shared presets.
+  /// @expect The standard filename is fixed and only explicitly selected extra files participate.
+  const input = {
+    compilerOptions: { strict: true, module: 'esnext', target: 'ES2025' },
+    include: ['src', 'types'],
+  };
+  const options = { overrideConfigFile: true, fix: true };
+  const recommended = tsconfig.configs.recommended;
+  const checker = new ESLint({ ...options, overrideConfig: recommended });
+  const [fixed] = await checker.lintText(JSON.stringify(input), { filePath: 'app.tsconfig.json' });
+  assert.deepEqual(fixed.messages, []);
+  const config = JSON.parse(fixed.output);
+  assert.deepEqual(Object.keys(config), ['include', 'compilerOptions']);
+  assert.deepEqual(Object.keys(config.compilerOptions), ['target', 'module', 'strict']);
+  assert.deepEqual(config.include, input.include);
+  const preset = 'packages/tsconfigs/production.json';
+  assert.equal(await checker.isPathIgnored(preset), true);
+  assert.equal(await checker.isPathIgnored('packages/tsconfigs/package.json'), true);
+  const custom = new ESLint({
+    ...options,
+    overrideConfig: recommended.map((entry) => ({
+      ...entry,
+      files: [...entry.files, 'packages/tsconfigs/!(package).json'],
+    })),
+  });
+  const [extra] = await custom.lintText(JSON.stringify(input), { filePath: preset });
+  assert.equal(extra.output, fixed.output);
+  assert.equal(await custom.isPathIgnored('packages/tsconfigs/package.json'), true);
 });

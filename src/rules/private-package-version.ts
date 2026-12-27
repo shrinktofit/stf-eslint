@@ -1,4 +1,4 @@
-import type { JsonRule } from './json-rule.js';
+import type { JsonRule } from './json-rule.ts';
 
 const rule: JsonRule = {
   meta: {

@@ -1,6 +1,6 @@
 import { relative } from 'node:path';
-import { canonicalPath, inspectConfigInheritance } from '../tsconfig/config-inheritance.js';
-import type { JsonRule } from './json-rule.js';
+import { canonicalPath, inspectConfigInheritance } from '../tsconfig/config-inheritance.ts';
+import type { JsonRule } from './json-rule.ts';
 
 const rule: JsonRule = {
   meta: {

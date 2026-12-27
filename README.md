@@ -9,6 +9,7 @@ Shared ESLint flat configs for type-checked source files, package manifests and 
 
 ## Source rules
 
+- [`@shrinktofit/prefer-source-extensions`](docs/rules/prefer-source-extensions.md) checks relative imports in TypeScript and Vue files when `conventions` is enabled.
 - [`@shrinktofit/no-redundant-void-on-handled-promise`](docs/rules/no-redundant-void-on-handled-promise.md)
 
 ## JSON presets
@@ -39,7 +40,9 @@ export default defineConfig([
 
 Both presets match `**/package.json` and work independently.
 
-- `recommended` enables `@shrinktofit/no-redundant-export-types`. In `exports`,
+- `recommended` orders manifest keys while preserving arrays and conditional export order.
+  It prefers implicit root exports when there are no other subpaths and enables
+  `@shrinktofit/no-redundant-export-types`. In `exports`,
   `{"types":"./lib/index.d.ts","default":"./lib/index.js"}` can usually become
   `"./lib/index.js"`. The rule also handles `.mjs` and `.cjs` targets, nested
   conditions, subpath patterns and fallback arrays. It preserves explicit declarations
@@ -61,11 +64,21 @@ To use another private version, add an override after `packageJson.configs.conve
 
 ### `tsconfig`
 
-`recommended` enables `@shrinktofit/no-unnecessary-options` for `tsconfig.json`,
-`tsconfig.*.json`, `*.tsconfig.json` and JSON files under `tsconfigs/`.
-The preset excludes `package.json`.
+`recommended` orders top-level and compiler option keys and enables
+`@shrinktofit/no-unnecessary-options` for `tsconfig.json`, `tsconfig.*.json`
+and `*.tsconfig.json`. A directory name alone no longer selects a file.
+To opt in to a local preset directory, extend the file list explicitly.
 
-The rule follows TypeScript's `extends` chain and reports options that repeat an
+```js
+const configs = tsconfig.configs.recommended.map((entry) => ({
+  ...entry,
+  files: [...entry.files, 'packages/tsconfigs/!(package).json'],
+}));
+```
+
+The example keeps package.json under the manifest preset.
+
+The inheritance rule follows TypeScript's `extends` chain and reports options that repeat an
 explicitly inherited value. It respects parent precedence, relative paths and
 `${configDir}`. A child can still override an option or spell out an implied default.
 For example, inheriting `strict: true` allows a child to set `noImplicitAny: true`
